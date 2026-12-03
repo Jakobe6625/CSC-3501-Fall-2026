@@ -92,6 +92,8 @@ const state = {
   phase: "diagnosis",
   stageIndex: 0,
   earnings: 0,
+  spent: 0,
+  upgrades: {},
   streak: 0,
   bestStreak: 0,
   satisfaction: 100,
@@ -164,7 +166,7 @@ const el = {
 
 function mode() {
   const scheduled = state.week[state.dayIndex];
-  if (scheduled) return scheduled;
+  if (scheduled) return { ...scheduled, seconds: scheduled.seconds + (state.upgrades.clock ? 12 : 0), patience: scheduled.patience + (state.upgrades.lounge ? 30 : 0), diagnosisPenalty: Math.max(1, scheduled.diagnosisPenalty - (state.upgrades.tools ? 2 : 0)), repairPenalty: Math.max(1, scheduled.repairPenalty - (state.upgrades.tools ? 2 : 0)) };
 
   return {
     day: WEEK_DAYS[0],
@@ -526,7 +528,10 @@ function renderRail() {
 function updateHud() {
   el.jobNumber.textContent = Math.min(state.jobIndex + 1, mode().jobs);
   el.jobTotal.textContent = mode().jobs;
-  el.earnings.textContent = money(state.earnings);
+  el.earnings.textContent = money(state.earnings - state.spent);
+  document.body.dataset.shift = mode().typeKey;
+  document.querySelector('#shopLevel').textContent = 1 + Object.keys(state.upgrades).length;
+  document.querySelector('#weekProgress').textContent = `Day ${state.dayIndex + 1} of 6`;
   el.streak.textContent = state.streak;
   el.satisfactionText.textContent = state.satisfaction + "%";
   el.satisfactionBar.style.width = state.satisfaction + "%";
@@ -885,7 +890,7 @@ function finishShift() {
     el.bestStreak.textContent = state.bestStreak;
     el.finalSummary.textContent =
       "Work week complete. You survived six randomized shifts and finished with " +
-      money(state.earnings) + " in total earnings.";
+      money(state.earnings) + " in total earnings, with " + money(state.earnings - state.spent) + " cash remaining.";
     renderReview(state.weekLog);
     el.restartBtn.textContent = "Start a new week";
   } else {
@@ -901,6 +906,7 @@ function finishShift() {
   }
 
   el.shiftComplete.hidden = false;
+  renderUpgradeShop();
 }
 
 // End-of-shift review: score per topic (weakest first) plus every missed
@@ -995,6 +1001,8 @@ function startNewWeek() {
   state.dayIndex = 0;
   state.modeKey = state.week[0].typeKey;
   state.earnings = 0;
+  state.spent = 0;
+  state.upgrades = {};
   state.bestStreak = 0;
   state.dayResults = [];
   state.weekLog = [];
@@ -1004,6 +1012,42 @@ function startNewWeek() {
   startDay();
 }
 
+const UPGRADES = [
+ {id:"clock",name:"Diagnostic workstation",cost:75,description:"+12 seconds per ticket",icon:"▣"},
+ {id:"tools",name:"Premium toolkit",cost:100,description:"Reduce wrong-answer time penalties by 2s",icon:"⚙"},
+ {id:"lounge",name:"Customer lounge",cost:125,description:"+30 seconds customer patience",icon:"★"}
+];
+function renderUpgradeShop() {
+ const panel = document.querySelector("#upgradeShop");
+ const balance = state.earnings - state.spent;
+ document.querySelector("#shopBalance").textContent = money(balance);
+ panel.replaceChildren();
+ for (const item of UPGRADES) {
+   const owned = !!state.upgrades[item.id];
+   const button = document.createElement("button");
+   button.type = "button";
+   button.className = "upgrade";
+   button.disabled = owned || balance < item.cost || state.dayIndex >= WEEK_DAYS.length - 1;
+   const info = document.createElement("span");
+   const name = document.createElement("strong");
+   name.textContent = item.icon + "  " + item.name;
+   const desc = document.createElement("small");
+   desc.textContent = item.description;
+   info.append(name, desc);
+   const price = document.createElement("b");
+   price.textContent = owned ? "Owned ✓" : money(item.cost);
+   button.append(info, price);
+   button.addEventListener("click", () => {
+     if (el.shiftComplete.hidden || state.dayIndex >= WEEK_DAYS.length - 1 || state.upgrades[item.id] || state.earnings - state.spent < item.cost) return;
+     state.spent += item.cost;
+     state.upgrades[item.id] = true;
+     updateHud();
+     renderUpgradeShop();
+   });
+   panel.append(button);
+ }
+ document.querySelector("#shopHint").textContent = state.dayIndex >= WEEK_DAYS.length - 1 ? "Week complete. Upgrades reset when you start a new week." : "Invest your cash before the next shift. Upgrades last all week.";
+}
 function advanceWeek() {
   if (state.dayIndex >= WEEK_DAYS.length - 1) {
     startNewWeek();
