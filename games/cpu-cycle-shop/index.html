@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="CPU Cycle Shop - diagnose and repair Computer Organization tickets while learning CSC 3501 topics.">
   <title>CPU Cycle Shop</title>
-  <link rel="stylesheet" href="css/style.css?v=week-6">
+  <link rel="stylesheet" href="css/style.css?v=shop-7">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>CPU Cycle Shop</h1>
-      <span class="course">CSC 3501</span>
+      <h1><span class="brand-mark">▣</span> CPU <em>Cycle Shop</em></h1>
+      <span class="course">COMPUTER REPAIR &amp; DIAGNOSTICS</span>
     </div>
     <p class="mode-strip" aria-label="Current work day and shift">
-      <strong id="dayLabel">Monday</strong>
+      <span id="weekProgress">Day 1 of 6</span><span class="sep">·</span><strong id="dayLabel">Monday</strong>
       <span class="sep" aria-hidden="true">/</span>
       <span id="modeLabel">Waiting to clock in</span>
     </p>
@@ -23,7 +23,7 @@
   <main class="app-shell">
     <section class="hud" aria-label="Shift statistics">
       <div class="stat"><span>Ticket</span><strong><b id="jobNumber">1</b>/<b id="jobTotal">5</b></strong></div>
-      <div class="stat"><span>Earnings</span><strong id="earnings">$0</strong></div>
+      <div class="stat"><span>Available cash</span><strong id="earnings">$0</strong></div>
       <div class="stat"><span>Streak</span><strong id="streak">0</strong></div>
       <div class="stat satisfaction">
         <span>Satisfaction <strong id="satisfactionText">100%</strong></span>
@@ -31,6 +31,7 @@
       </div>
     </section>
 
+    <div class="shop-banner"><span>⚙ SERVICE FLOOR</span><span>★ Shop level <b id="shopLevel">1</b></span><span>Upgrades available between shifts</span></div>
     <section class="rail" aria-label="Order rail">
       <div class="rail-head">
         <h2>Order rail</h2>
@@ -100,7 +101,7 @@
 
     <section id="startScreen" class="modal">
       <div class="modal-card mode-card">
-        <h2>Start your work week</h2>
+        <p class="eyebrow">WELCOME TO THE WORKSHOP</p><h2>Start your work week</h2>
         <p>Six shifts, Monday to Saturday. Each day's workload is picked at random, and you won't see it until you clock in.</p>
         <ol class="week" aria-hidden="true">
           <li class="today">Mon</li><li>Tue</li><li>Wed</li><li>Thu</li><li>Fri</li><li>Sat</li>
@@ -125,7 +126,7 @@
           <div><span>Satisfaction</span><strong id="finalSatisfaction">100%</strong></div>
           <div><span>Best streak</span><strong id="bestStreak">0</strong></div>
         </div>
-        <h3 class="review-heading">Score by topic</h3>
+        <section class="upgrade-section"><div class="upgrade-head"><h3>⚙ Shop upgrades</h3><strong id="shopBalance">$0</strong></div><p id="shopHint"></p><div id="upgradeShop"></div></section><h3 class="review-heading">Score by topic</h3>
         <ul id="topicBreakdown" class="topic-breakdown"></ul>
         <details id="missedReview" class="review">
           <summary>Review missed questions (<span id="missedCount">0</span>)</summary>
@@ -138,6 +139,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/game.js?v=week-6"></script>
+  <script type="module" src="js/game.js?v=shop-7"></script>
 </body>
 </html>
